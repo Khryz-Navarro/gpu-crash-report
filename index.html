@@ -103,14 +103,14 @@ footer p { margin: 0; }
 <span>Run 8</span><svg viewBox="1 0 318 10"><path class="one" d="M31 1h8v8h-8zM51 1h8v8h-8zM101 1h8v8h-8zM121 1h8v8h-8zM181 1h8v8h-8zM201 1h8v8h-8zM221 1h8v8h-8zM251 1h8v8h-8zM261 1h8v8h-8zM271 1h8v8h-8zM301 1h8v8h-8zM311 1h8v8h-8z"/><path class="zero" d="M1 1h8v8h-8zM11 1h8v8h-8zM21 1h8v8h-8zM41 1h8v8h-8zM61 1h8v8h-8zM71 1h8v8h-8zM81 1h8v8h-8zM91 1h8v8h-8zM111 1h8v8h-8zM131 1h8v8h-8zM141 1h8v8h-8zM151 1h8v8h-8zM161 1h8v8h-8zM171 1h8v8h-8zM211 1h8v8h-8zM231 1h8v8h-8zM241 1h8v8h-8zM281 1h8v8h-8zM291 1h8v8h-8z"/><rect class="wrong" x="190" y="0" width="10" height="10" style="--was:var(--one);--at:2.30s"><title>Bit 12: written as 1, read back as 0</title></rect></svg>
 <div class="bits"><span style="left:32.7%">Bit 21</span><span style="left:61%">Bit 12</span></div>
 </div>
-<figcaption>Every word the card got wrong, across eight test runs. Each row is one 32-bit word: light squares are ones and dark squares are zeros. The pink squares changed between writing and reading back.</figcaption>
+<figcaption>Every word the card got wrong, across eight test runs at the normal memory speed. Each row is one 32-bit word: light squares are ones and dark squares are zeros. The pink squares changed between writing and reading back.</figcaption>
 </figure>
 </div>
 </header>
 
 <div class="col body">
 <p class="lede">This is a hardware fault. The laptop's RTX 4050 sometimes changes data held in its own video memory, and no driver can repair that.</p>
-<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. A different driver or a lower memory speed might hide the problem, and both are worth trying, but the lasting fix is a repair.</p>
+<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. Slowing the memory down by a quarter then gave a clean 15-minute run, so that looks promising as a stopgap. The lasting fix is a repair.</p>
 
 <h2>It failed in eight games and Blender</h2>
 <p>Between 6 September and 25 December 2026, Windows recorded 2,624 errors from the NVIDIA driver. The graphics card had to be fully reset 113 times. A bug in one game can't explain that, because these programs come from different studios and mostly run on different engines.</p>
@@ -170,13 +170,14 @@ footer p { margin: 0; }
 <p>The link between the card and system RAM can't go faster than about 16 GB per second. The wrong word was read at 118, so it was in the card's own memory. The two blocks in system RAM had no errors.</p>
 
 <h2>What to do about it</h2>
-<p>None of these steps has been tried on this laptop yet. They run from free to expensive. Back up important files first, because crashes can damage them. Windows already had to repair drive C: twice in November.</p>
+<p>Only the first step has been tried on this laptop so far. They run from free to expensive. Back up important files first, because crashes can damage them. Windows already had to repair drive C: twice in November.</p>
 <ol>
 <li>
 <h3>Slow the video memory down</h3>
 <p>This is free, and a restart undoes it. Open PowerShell as administrator and run:</p>
 <pre><code>nvidia-smi -lmc 6001</code></pre>
 <p>Then play something that used to crash quickly. If the crashes stop, this works as a stopgap, at the cost of about a quarter of the memory's bandwidth. Of six owners with similar memory errors found while researching this, it helped two.</p>
+<p>The first result here is good. At 6001 MHz, the same memory test ran for 15 minutes and 2,245 passes without a wrong word. At the normal 8001 MHz, it had failed three times in 14 minutes. That isn't proof yet: if the slower speed made no difference, a clean run this long would still happen by luck roughly 1 time in 10.</p>
 </li>
 <li>
 <h3>Install Acer's own NVIDIA driver</h3>
@@ -194,6 +195,7 @@ footer p { margin: 0; }
 
 <h2>What isn't settled yet</h2>
 <ul>
+<li>No game has been played at the slower memory speed yet, so it isn't clear whether the crashes stop.</li>
 <li>The system RAM may be faulty too. It passed two short tests, but they covered at most 6 of its 16 GB.</li>
 <li>The graphics card may not explain every blue screen. Eight of the 19 came on days without a single NVIDIA error, and the first came 14 hours before the first NVIDIA error in the log.</li>
 <li>Only 4 of the card's 6 GB were tested.</li>

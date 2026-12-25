@@ -8,7 +8,7 @@ For the short version, read the [blog post](https://khryz-navarro.github.io/gpu-
 
 **This is a hardware fault.** The RTX 4050 corrupts data in its own video memory (VRAM). A direct test caught it three times in 14 minutes, at normal temperatures and light load. Healthy video memory should give no errors.
 
-Reinstalling drivers cannot repair it. A driver or clock change may hide it.
+Reinstalling drivers cannot repair it. Slowing the video memory may hide it: a first 15-minute test at a lower speed had no errors.
 
 | Question | Answer | How sure |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Reinstalling drivers cannot repair it. A driver or clock change may hide it.
 
 ## How to fix it
 
-None of these steps has been tried yet. Back up important files first: crashes like these can damage files, and Windows already found and repaired file system damage on drive C: on 14 and 15 November.
+Only step 1 has been tried so far, and only with the memory test. Back up important files first: crashes like these can damage files, and Windows already found and repaired file system damage on drive C: on 14 and 15 November.
 
 ### 1. Slow the video memory (free, temporary)
 
@@ -36,6 +36,8 @@ Then play something that used to crash quickly, such as God of War.
 - **Crashes continue:** go to step 2.
 
 A lower memory speed helped two of the six owners with video memory errors found in the research, so this is worth testing but not certain.
+
+**First result, 25 December:** no errors in a 15-minute memory test at 6001 MHz. See [the comparison](#the-same-test-with-slower-memory). No game has been tested at this speed yet.
 
 ### 2. Install Acer's own NVIDIA driver
 
@@ -195,6 +197,19 @@ In a [published RTX 5080 case](https://www.xda-developers.com/claude-blamed-my-r
 
 So the bad data was in the GPU's own memory when it was read. The test also leaves about 15% of the free video memory unused, so Windows had little reason to move a block to system RAM in between. Runs 1 and 3 did not record this. Their overall pace shows no block sat in system RAM for the whole run, but it cannot exclude a brief move.
 
+### The same test with slower memory
+
+Run 9 repeated the test for 15 minutes with the video memory locked to 6001 MHz.
+
+| Memory speed | Seconds | Passes over 4 GB | Error events | Wrong words |
+| --- | --- | --- | --- | --- |
+| 8001 MHz (runs 1 to 8) | 843 | 3,264 | **3** | **9** |
+| 6001 MHz (run 9) | 900 | 2,245 | 0 | 0 |
+
+The GPU cores reached the same 2505 MHz as before, so the memory speed was the only setting changed. The GPU peaked at 71 °C, and no driver error was logged.
+
+This is a good sign for the slower speed as a stopgap, but not proof. If it made no difference, a clean run this long would still happen by luck roughly 1 time in 10.
+
 ### Other checks
 
 | Check | Result |
@@ -220,6 +235,7 @@ So the bad data was in the GPU's own memory when it was read. The test also leav
 
 ## Still open
 
+- **Does the slower memory stop the crashes?** The memory test was clean, but no game has been tested at 6001 MHz yet.
 - **System RAM.** Many different blue screen codes usually point to bad RAM, and Microsoft links 0x12B to corrupted memory. In the 12 solved 0x12B cases found, RAM was the cause in seven, software in five and the GPU in none. The RAM here is a mismatched pair, but it has not failed a test.
 - **Can the GPU explain every blue screen?** The first one, at 00:27 on 6 September, came 14 hours before the first NVIDIA error in the log. A faulty GPU can in principle overwrite system memory. The NVIDIA driver supports a Windows protection against that, but whether it is active was not confirmed.
 - **The five Intel graphics blue screens.** They began about nine hours after an Autodesk service was installed. The link is only a guess.

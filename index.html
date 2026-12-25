@@ -110,7 +110,7 @@ footer p { margin: 0; }
 
 <div class="col body">
 <p class="lede">This is a hardware fault. The laptop's RTX 4050 sometimes changes data held in its own video memory, and no driver can repair that.</p>
-<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. Slowing the memory down by a quarter then gave a clean 15-minute run, so that looks promising as a stopgap. The lasting fix is a repair.</p>
+<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. With the memory slowed down by a quarter, an evening of testing brought no errors at all, even in the game that used to fail most. That makes a good stopgap, but the lasting fix is a repair.</p>
 
 <h2>It failed in eight games and Blender</h2>
 <p>Between 6 September and 25 December 2026, Windows recorded 2,624 errors from the NVIDIA driver. The graphics card had to be fully reset 113 times. A bug in one game can't explain that, because these programs come from different studios and mostly run on different engines.</p>
@@ -130,7 +130,7 @@ footer p { margin: 0; }
 <tr style="--v:303"><th scope="row">No Steam program running</th><td>303</td></tr>
 </tbody>
 </table>
-<p>God of War was hit hardest. It was started 63 times and ran for 5.7 hours in total, or about five minutes per start. The laptop also had 19 blue screens, with 10 different codes.</p>
+<p>God of War was hit hardest. It was started 68 times and ran for 5.7 hours in total, or about five minutes per start. Five of those sessions took the whole laptop down. In all, the laptop had 19 blue screens, with 10 different codes.</p>
 
 <h2>Three drivers, the same errors</h2>
 <p>The usual advice is to reinstall the driver. This laptop went through three versions released almost two years apart (566.14, 616.64 and 617.14), and all three logged the same kinds of errors.</p>
@@ -169,6 +169,20 @@ footer p { margin: 0; }
 </table>
 <p>The link between the card and system RAM can't go faster than about 16 GB per second. The wrong word was read at 118, so it was in the card's own memory. The two blocks in system RAM had no errors.</p>
 
+<h2>With slower memory, the errors stopped</h2>
+<p>Memory that fails at full speed can still work at a lower one. So the video memory was locked to 6001 MHz instead of its normal 8001, and the card was put to work again.</p>
+<table class="words">
+<caption>Before and after slowing the video memory</caption>
+<thead><tr><td></td><th scope="col">Normal speed</th><th scope="col">Slower speed</th></tr></thead>
+<tbody>
+<tr><th scope="row">Memory&nbsp;test</th><td>3 errors in 14 minutes</td><td>None in 15 minutes</td></tr>
+<tr><th scope="row">God of War</th><td>Errors or a restart in 49 of 68 sessions</td><td>None in one 54-minute session</td></tr>
+<tr><th scope="row">Blender</th><td>9 errors in normal use</td><td>None in 15 minutes of heavy rendering</td></tr>
+</tbody>
+</table>
+<p>The Blender test was built to push the card. A crowd of ten detailed characters filled 5.8 of its 6 GB, and the same pictures were rendered over and over to see whether they ever changed. They didn't, apart from rounding differences too small to see.</p>
+<p>Each result could be luck on its own. If the slower speed made no difference, a clean memory test this long would still happen roughly 1 time in 10. One God of War session at normal speed also ran for an hour without an error. Together they make a strong case, but it was one evening and one game.</p>
+
 <h2>What to do about it</h2>
 <p>Only the first step has been tried on this laptop so far. The steps run from free to expensive. Back up important files first, because crashes can damage them. Windows already had to repair drive C: twice in November.</p>
 <ol>
@@ -177,7 +191,7 @@ footer p { margin: 0; }
 <p>This is free, and a restart undoes it. Open PowerShell as administrator and run:</p>
 <pre><code>nvidia-smi -lmc 6001</code></pre>
 <p>Then play something that used to crash quickly. If the crashes stop, this works as a stopgap, at the cost of about a quarter of the memory's bandwidth. Of six owners with similar memory errors found while researching this, it helped two.</p>
-<p>The first result here is good. At 6001 MHz, the same memory test ran for 15 minutes and 2,245 passes without a wrong word. At the normal 8001 MHz, it had failed three times in 14 minutes. That isn't proof yet: if the slower speed made no difference, a clean run this long would still happen by luck roughly 1 time in 10.</p>
+<p>This laptop now sets the lower speed by itself, with a scheduled task that runs at startup, at sign-in and after waking. That has worked through a full restart. The memory no longer slows down when idle, so expect shorter battery life.</p>
 </li>
 <li>
 <h3>Install Acer's own NVIDIA driver</h3>
@@ -195,10 +209,10 @@ footer p { margin: 0; }
 
 <h2>What isn't settled yet</h2>
 <ul>
-<li>No game has been played at the slower memory speed yet, so it isn't clear whether the crashes stop.</li>
+<li>Nobody knows yet whether the slower speed holds up for weeks. So far it has had one evening.</li>
 <li>The system RAM may be faulty too. It passed two short tests, but they covered at most 6 of its 16 GB.</li>
 <li>The graphics card may not explain every blue screen. Eight of the 19 came on days without a single NVIDIA error, and the first came 14 hours before the first NVIDIA error in the log.</li>
-<li>Only 4 of the card's 6 GB were tested.</li>
+<li>The memory test covered only 4 of the card's 6 GB. The Blender test used 5.8 GB, but only at the slower speed.</li>
 </ul>
 
 <h2>Check your own card</h2>

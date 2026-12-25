@@ -8,17 +8,18 @@ For the short version, read the [blog post](https://khryz-navarro.github.io/gpu-
 
 **This is a hardware fault.** The RTX 4050 corrupts data in its own video memory (VRAM). A direct test caught it three times in 14 minutes, at normal temperatures and light load. Healthy video memory should give no errors.
 
-Reinstalling drivers cannot repair it. Slowing the video memory may hide it: a first 15-minute test at a lower speed had no errors.
+Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so far: at 6001 MHz there were no errors in the same memory test, in 54 minutes of God of War or in 15 minutes of heavy Blender work.
 
 | Question | Answer | How sure |
 | --- | --- | --- |
 | Is the GPU's video memory faulty? | Yes | Caught by a direct test, three times |
 | Is the system RAM faulty too? | Possibly | Not proven, only partly tested |
 | Could software alone explain the crashes? | Very unlikely | Same errors under three drivers, in eight games and Blender |
+| Does slower video memory stop the crashes? | So far, yes | One evening of testing, with one game and Blender |
 
 ## How to fix it
 
-Only step 1 has been tried so far, and only with the memory test. Back up important files first: crashes like these can damage files, and Windows already found and repaired file system damage on drive C: on 14 and 15 November.
+Only step 1 has been tried so far. Back up important files first: crashes like these can damage files, and Windows already found and repaired file system damage on drive C: on 14 and 15 November.
 
 ### 1. Slow the video memory (free, temporary)
 
@@ -28,7 +29,7 @@ Open PowerShell as administrator:
 nvidia-smi -lmc 6001
 ```
 
-This lowers the video memory from 8001 to 6001 MHz, which costs about 25% of its bandwidth. The driver reports that this GPU supports the change. A restart undoes it, and so does `nvidia-smi -rmc`.
+This lowers the video memory from 8001 to 6001 MHz, which costs about 25% of its bandwidth. The driver reports that this GPU supports the change. A restart undoes it, and so does `nvidia-smi -rmc`. The memory then no longer slows down when idle, so expect shorter battery life: the GPU drew about 9 W doing nothing.
 
 Then play something that used to crash quickly, such as God of War.
 
@@ -37,7 +38,9 @@ Then play something that used to crash quickly, such as God of War.
 
 A lower memory speed helped two of the six owners with video memory errors found in the research, so this is worth testing but not certain.
 
-**First result, 25 December:** no errors in a 15-minute memory test at 6001 MHz. See [the comparison](#the-same-test-with-slower-memory). No game has been tested at this speed yet.
+**Results so far, 25 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), or in [God of War and Blender](#god-of-war-and-blender-with-slower-memory).
+
+**Keeping it after a restart:** on this laptop, a scheduled task now runs the command at startup, at sign-in and after waking. After a full restart, the memory was at 6001 MHz without any manual step, and it stayed there at 98% GPU load. Waking from sleep or hibernation has not been checked yet.
 
 ### 2. Install Acer's own NVIDIA driver
 
@@ -87,7 +90,7 @@ The GPU, its video memory and the CPU are soldered to one board, so the lasting 
 
 ### NVIDIA errors
 
-Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**.
+Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**. Five more errors followed at 14:26, before the video memory was slowed down. None were logged in the rest of the day.
 
 | Event | Count | Meaning |
 | --- | --- | --- |
@@ -121,7 +124,7 @@ The shader errors were spread evenly over all 10 of the GPU's core clusters, at 
 | Other Steam programs | 10 |
 | No Steam program running | 303 |
 
-God of War was started 63 times for 5.7 hours in total, or about 5 minutes per start.
+God of War was started 68 times for 5.7 hours in total, or about 5 minutes per start. Of those sessions, 44 logged GPU errors, and another five ended with the whole PC restarting, three of them with a blue screen.
 
 ### Blue screens
 
@@ -210,6 +213,22 @@ The GPU cores reached the same 2505 MHz as before, so the memory speed was the o
 
 This is a good sign for the slower speed as a stopgap, but not proof. If it made no difference, a clean run this long would still happen by luck roughly 1 time in 10.
 
+### God of War and Blender with slower memory
+
+These ran at 6001 MHz on the evening of 25 December. The logs show no NVIDIA error, crash or blue screen.
+
+| | 8001 MHz | 6001 MHz |
+| --- | --- | --- |
+| God of War | 68 sessions, 5.7 hours | 1 session, 54 minutes |
+| Sessions with GPU errors or a PC restart | **49** | 0 |
+| Blender | 9 errors in normal use | 0 errors in 15 minutes of heavy rendering |
+
+- **God of War:** the game was closed normally. One session is not proof: at normal speed, one of the 68 also ran for an hour without an error. The load on the GPU during play was not recorded.
+- **Blender, 12 minutes:** ten separate copies of a character with 870,000 points each used up to 5.8 of the GPU's 6 GB, at 95% average load and up to 76 °C. Six pictures were rendered 17 times in all, with Cycles and EEVEE. Every repeat matched the first version, apart from rounding differences too small to see.
+- **Blender, 3 minutes:** the character's animation played in a normal Blender window while a second Blender rendered in the background. The GPU averaged 61 W and reached 85 °C.
+
+The Blender tests were not repeated at 8001 MHz, because that could crash the PC. They show that the slower speed holds under heavy load, not that the normal speed would have failed in the same test.
+
 ### Other checks
 
 | Check | Result |
@@ -228,14 +247,14 @@ This is a good sign for the slower speed as a stopgap, but not proof. If it made
 | One broken GPU core | Errors are spread evenly over all clusters | Ruled out |
 | CPU instability known from 13th-gen Intel chips | This CPU uses a different chip design and is not on Intel's affected list | Very unlikely |
 | Internal drives | Both healthy. Apart from three retry warnings, the disk errors belong to removable drives | Very unlikely |
-| Overheating | Errors appeared at 67 to 70 °C | Ruled out as the trigger |
+| Overheating | Errors appeared at 67 to 70 °C, and none at up to 85 °C with slower memory | Ruled out as the trigger |
 | Windows 26H2 | Installed in December, after the errors began | Ruled out |
 | Acer's RGB program (OpenRGB) | Crashes at most startups, not under 3D load | Very unlikely |
 | BIOS 1.20 | Another owner blames it. Acer lists only a security certificate change | Weak suspect |
 
 ## Still open
 
-- **Does the slower memory stop the crashes?** The memory test was clean, but no game has been tested at 6001 MHz yet.
+- **Will the slower memory keep the crashes away?** There have been none so far, but that is one evening with one game. A few more long sessions on different days would settle it.
 - **System RAM.** Many different blue screen codes usually point to bad RAM, and Microsoft links 0x12B to corrupted memory. In the 12 solved 0x12B cases found, RAM was the cause in seven, software in five and the GPU in none. The RAM here is a mismatched pair, but it has not failed a test.
 - **Can the GPU explain every blue screen?** The first one, at 00:27 on 6 September, came 14 hours before the first NVIDIA error in the log. A faulty GPU can in principle overwrite system memory. The NVIDIA driver supports a Windows protection against that, but whether it is active was not confirmed.
 - **The five Intel graphics blue screens.** They began about nine hours after an Autodesk service was installed. The link is only a guess.
@@ -263,7 +282,7 @@ For `ram_check.py`, the numbers are gigabytes and seconds. It covers only free m
 
 ## Limits of this report
 
-- Only 4 of the 6 GB of video memory was tested.
+- The memory test covered only 4 of the 6 GB of video memory. The Blender test used 5.8 GB, but only at the slower speed.
 - The RAM tests covered at most 6 of 16 GB.
 - The crash dump files were not analysed, because that needs administrator rights and a debugger.
 - Forum reports are single stories, not proof.

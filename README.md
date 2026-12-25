@@ -40,7 +40,7 @@ A lower memory speed helped two of the six owners with video memory errors found
 
 **Results so far, 25 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), or in [God of War and Blender](#god-of-war-and-blender-with-slower-memory).
 
-**Keeping it after a restart:** on this laptop, a scheduled task now runs the command at startup, at sign-in and after waking. After a full restart, the memory was at 6001 MHz without any manual step, and it stayed there at 98% GPU load. Waking from sleep or hibernation has not been checked yet.
+**Keeping it after a restart:** on this laptop, a scheduled task now runs the command at startup, at sign-in and after waking. After a full restart, and again after hibernation, the memory was at 6001 MHz without any manual step, and it stayed there at 98% GPU load. The first seconds after waking were not recorded, and ordinary sleep has not been checked separately.
 
 ### 2. Install Acer's own NVIDIA driver
 

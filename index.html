@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This RTX 4050 corrupts its own memory</title>
+<meta name="description" content="A gaming laptop kept crashing in 3D games, and new drivers never helped. Testing the graphics memory directly showed a hardware fault. Here is the evidence, and what to do about it.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="This RTX 4050 corrupts its own memory">
+<meta property="og:description" content="A gaming laptop kept crashing in 3D games, and new drivers never helped. Testing the graphics memory directly showed a hardware fault.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%230b4b3c' d='M0 0h3v3H0z'/%3E%3Cpath fill='%23ff4da6' d='M1 1h1v1H1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: #fafcfb; --ink: #14271f; --soft: #4c6158; --line: #d5e0db;
+  --link: #0b6b52; --bar: #007f5f; --tint: #ecf3f0; --wrong-ink: #d6187f;
+  /* The top panel keeps its circuit-board green in both themes. Pink only ever means wrong data. */
+  --board: #0b4b3c; --one: #8fd4bc; --zero: #23705b; --wrong: #ff4da6; --on-board: #f0f8f5; --on-board-soft: #bfe0d4;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0d1b16; --ink: #e2ece7; --soft: #a3b8af; --line: #2a443b;
+    --link: #8fd4bc; --bar: #2fae8a; --tint: #152b23; --wrong-ink: #ff4da6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.1875rem/1.6 var(--text); }
+.col { width: min(43rem, 100% - 2.5rem); margin-inline: auto; }
+p, ul, ol, pre { margin: 0 0 1.15rem; }
+p, li, figcaption { text-wrap: pretty; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .16em; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+
+.hero { background: var(--board); color: var(--on-board); padding: clamp(2.25rem, 6vw, 4rem) 0 clamp(2rem, 5vw, 3rem); }
+h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 3.9rem); font-weight: 800; line-height: 1.03; letter-spacing: -.022em; text-wrap: balance; }
+.dek { margin: 1.1rem 0 0; font-size: clamp(1.2rem, 2.4vw, 1.4rem); line-height: 1.4; }
+.date { margin: .8rem 0 0; font-size: 1rem; color: var(--on-board-soft); }
+figure { margin: clamp(1.75rem, 4vw, 2.5rem) 0 0; }
+figcaption { margin-top: 1rem; font-size: 1rem; line-height: 1.5; color: var(--on-board-soft); }
+.matrix { display: grid; grid-template-columns: 2.9rem 1fr; gap: .8rem .6rem; align-items: center; font-size: .95rem; line-height: 1; }
+.matrix svg { display: block; width: 100%; }
+.one { fill: var(--one); }
+.zero { fill: var(--zero); }
+.wrong { fill: var(--wrong); }
+.bits { grid-column: 2; position: relative; height: 1em; margin-top: -.2rem; }
+.bits span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+@media (min-width: 56rem) {
+  .matrix { margin-left: -4.5rem; grid-template-columns: 3.5rem 1fr; gap: 1.1rem 1rem; font-size: 1rem; }
+}
+/* Each wrong bit starts as it was written, then flips once, in the order the test found them. */
+@media (prefers-reduced-motion: no-preference) {
+  .wrong { animation: flip .01s var(--at) both; }
+  @keyframes flip { from { fill: var(--was); } }
+}
+
+.body { padding-top: 2.75rem; }
+.lede { font-size: 1.45rem; line-height: 1.42; }
+h2 { margin: 3.25rem 0 .7rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; }
+h3 { margin: 0 0 .25rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+ol, ul { padding-left: 1.5rem; }
+ol > li + li { margin-top: 1.9rem; }
+ul > li + li { margin-top: .6rem; }
+ol > li::marker { font-size: 1.25rem; font-weight: 700; color: var(--soft); }
+code, pre { font-family: var(--mono); }
+pre { padding: .85rem 1.1rem; white-space: pre-wrap; border-radius: 6px; background: var(--tint); font-size: 1.05rem; }
+
+table { width: 100%; margin: 1.9rem 0; border-collapse: collapse; font-size: 1.05rem; line-height: 1.35; }
+caption { padding-bottom: .6rem; text-align: left; font-weight: 700; }
+th, td { padding: .35rem .75rem .35rem 0; text-align: left; }
+.bars { table-layout: fixed; }
+.bars th { width: 42%; font-weight: 400; }
+.bars td { padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bars td::before {
+  content: ""; display: inline-block; width: calc(var(--v) / var(--max) * (100% - 4rem)); min-width: 2px; height: 1.05rem;
+  margin-right: .5rem; border-radius: 0 4px 4px 0; background: var(--bar); vertical-align: -.18rem;
+}
+.bars tr:hover { background: var(--tint); }
+.words th, .words td { border-bottom: 1px solid var(--line); }
+.words th { font-size: 1rem; color: var(--soft); font-weight: 400; }
+mark { background: none; color: inherit; font-weight: 700; text-decoration: underline 3px var(--wrong-ink); text-underline-offset: .22em; }
+
+footer { margin-top: 3.5rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: 1.05rem; }
+footer p { margin: 0; }
+</style>
+</head>
+<body>
+<article>
+<header class="hero">
+<div class="col">
+<h1>This RTX 4050 corrupts its own memory</h1>
+<p class="dek">An Acer gaming laptop kept crashing in 3D games, and reinstalling drivers never helped. Testing the graphics memory directly showed why.</p>
+<p class="date">Published <time datetime="2026-12-25">25 December 2026</time></p>
+<figure>
+<div class="matrix" role="img" aria-label="Nine 32-bit words drawn as rows of squares. In each row one square is marked as changed: bit 12 in run 1, bit 21 in all seven words of run 3, and bit 12 in run 8. A table further down lists the values.">
+<span>Run 1</span><svg viewBox="1 0 318 10"><path class="one" d="M11 1h8v8h-8zM21 1h8v8h-8zM41 1h8v8h-8zM51 1h8v8h-8zM61 1h8v8h-8zM81 1h8v8h-8zM111 1h8v8h-8zM141 1h8v8h-8zM201 1h8v8h-8zM221 1h8v8h-8zM231 1h8v8h-8zM241 1h8v8h-8zM251 1h8v8h-8zM261 1h8v8h-8zM281 1h8v8h-8zM291 1h8v8h-8z"/><path class="zero" d="M1 1h8v8h-8zM31 1h8v8h-8zM71 1h8v8h-8zM91 1h8v8h-8zM101 1h8v8h-8zM121 1h8v8h-8zM131 1h8v8h-8zM151 1h8v8h-8zM161 1h8v8h-8zM171 1h8v8h-8zM181 1h8v8h-8zM211 1h8v8h-8zM271 1h8v8h-8zM301 1h8v8h-8zM311 1h8v8h-8z"/><rect class="wrong" x="190" y="0" width="10" height="10" style="--was:var(--one);--at:0.80s"><title>Bit 12: written as 1, read back as 0</title></rect></svg>
+<span>Run 3</span><svg viewBox="1 0 318 82"><path class="one" d="M1 1h8v8h-8zM21 1h8v8h-8zM31 1h8v8h-8zM51 1h8v8h-8zM61 1h8v8h-8zM71 1h8v8h-8zM91 1h8v8h-8zM111 1h8v8h-8zM121 1h8v8h-8zM131 1h8v8h-8zM141 1h8v8h-8zM151 1h8v8h-8zM181 1h8v8h-8zM191 1h8v8h-8zM201 1h8v8h-8zM211 1h8v8h-8zM221 1h8v8h-8zM231 1h8v8h-8zM281 1h8v8h-8zM291 1h8v8h-8zM1 13h8v8h-8zM21 13h8v8h-8zM41 13h8v8h-8zM81 13h8v8h-8zM91 13h8v8h-8zM121 13h8v8h-8zM151 13h8v8h-8zM161 13h8v8h-8zM171 13h8v8h-8zM211 13h8v8h-8zM221 13h8v8h-8zM231 13h8v8h-8zM241 13h8v8h-8zM251 13h8v8h-8zM261 13h8v8h-8zM271 13h8v8h-8zM281 13h8v8h-8zM31 25h8v8h-8zM41 25h8v8h-8zM51 25h8v8h-8zM61 25h8v8h-8zM91 25h8v8h-8zM111 25h8v8h-8zM161 25h8v8h-8zM171 25h8v8h-8zM181 25h8v8h-8zM191 25h8v8h-8zM211 25h8v8h-8zM241 25h8v8h-8zM251 25h8v8h-8zM261 25h8v8h-8zM271 25h8v8h-8zM281 25h8v8h-8zM301 25h8v8h-8zM1 37h8v8h-8zM11 37h8v8h-8zM31 37h8v8h-8zM41 37h8v8h-8zM51 37h8v8h-8zM61 37h8v8h-8zM71 37h8v8h-8zM121 37h8v8h-8zM131 37h8v8h-8zM141 37h8v8h-8zM151 37h8v8h-8zM161 37h8v8h-8zM181 37h8v8h-8zM201 37h8v8h-8zM221 37h8v8h-8zM251 37h8v8h-8zM291 37h8v8h-8zM311 37h8v8h-8zM1 49h8v8h-8zM11 49h8v8h-8zM21 49h8v8h-8zM31 49h8v8h-8zM51 49h8v8h-8zM91 49h8v8h-8zM111 49h8v8h-8zM121 49h8v8h-8zM151 49h8v8h-8zM161 49h8v8h-8zM171 49h8v8h-8zM181 49h8v8h-8zM191 49h8v8h-8zM201 49h8v8h-8zM241 49h8v8h-8zM261 49h8v8h-8zM271 49h8v8h-8zM281 49h8v8h-8zM291 49h8v8h-8zM301 49h8v8h-8zM11 61h8v8h-8zM21 61h8v8h-8zM51 61h8v8h-8zM71 61h8v8h-8zM91 61h8v8h-8zM111 61h8v8h-8zM131 61h8v8h-8zM141 61h8v8h-8zM151 61h8v8h-8zM171 61h8v8h-8zM191 61h8v8h-8zM221 61h8v8h-8zM231 61h8v8h-8zM251 61h8v8h-8zM261 61h8v8h-8zM271 61h8v8h-8zM301 61h8v8h-8zM11 73h8v8h-8zM31 73h8v8h-8zM51 73h8v8h-8zM61 73h8v8h-8zM91 73h8v8h-8zM161 73h8v8h-8zM221 73h8v8h-8zM281 73h8v8h-8zM301 73h8v8h-8zM311 73h8v8h-8z"/><path class="zero" d="M11 1h8v8h-8zM41 1h8v8h-8zM81 1h8v8h-8zM161 1h8v8h-8zM171 1h8v8h-8zM241 1h8v8h-8zM251 1h8v8h-8zM261 1h8v8h-8zM271 1h8v8h-8zM301 1h8v8h-8zM311 1h8v8h-8zM11 13h8v8h-8zM31 13h8v8h-8zM51 13h8v8h-8zM61 13h8v8h-8zM71 13h8v8h-8zM111 13h8v8h-8zM131 13h8v8h-8zM141 13h8v8h-8zM181 13h8v8h-8zM191 13h8v8h-8zM201 13h8v8h-8zM291 13h8v8h-8zM301 13h8v8h-8zM311 13h8v8h-8zM1 25h8v8h-8zM11 25h8v8h-8zM21 25h8v8h-8zM71 25h8v8h-8zM81 25h8v8h-8zM121 25h8v8h-8zM131 25h8v8h-8zM141 25h8v8h-8zM151 25h8v8h-8zM201 25h8v8h-8zM221 25h8v8h-8zM231 25h8v8h-8zM291 25h8v8h-8zM311 25h8v8h-8zM21 37h8v8h-8zM81 37h8v8h-8zM91 37h8v8h-8zM111 37h8v8h-8zM171 37h8v8h-8zM191 37h8v8h-8zM211 37h8v8h-8zM231 37h8v8h-8zM241 37h8v8h-8zM261 37h8v8h-8zM271 37h8v8h-8zM281 37h8v8h-8zM301 37h8v8h-8zM41 49h8v8h-8zM61 49h8v8h-8zM71 49h8v8h-8zM81 49h8v8h-8zM131 49h8v8h-8zM141 49h8v8h-8zM211 49h8v8h-8zM221 49h8v8h-8zM231 49h8v8h-8zM251 49h8v8h-8zM311 49h8v8h-8zM1 61h8v8h-8zM31 61h8v8h-8zM41 61h8v8h-8zM61 61h8v8h-8zM81 61h8v8h-8zM121 61h8v8h-8zM161 61h8v8h-8zM181 61h8v8h-8zM201 61h8v8h-8zM211 61h8v8h-8zM241 61h8v8h-8zM281 61h8v8h-8zM291 61h8v8h-8zM311 61h8v8h-8zM1 73h8v8h-8zM21 73h8v8h-8zM41 73h8v8h-8zM71 73h8v8h-8zM81 73h8v8h-8zM111 73h8v8h-8zM121 73h8v8h-8zM131 73h8v8h-8zM141 73h8v8h-8zM151 73h8v8h-8zM171 73h8v8h-8zM181 73h8v8h-8zM191 73h8v8h-8zM201 73h8v8h-8zM211 73h8v8h-8zM231 73h8v8h-8zM241 73h8v8h-8zM251 73h8v8h-8zM261 73h8v8h-8zM271 73h8v8h-8zM291 73h8v8h-8z"/><rect class="wrong" x="100" y="0" width="10" height="10" style="--was:var(--zero);--at:1.40s"><title>Bit 21: written as 0, read back as 1</title></rect><rect class="wrong" x="100" y="12" width="10" height="10" style="--was:var(--zero);--at:1.47s"><title>Bit 21: written as 0, read back as 1</title></rect><rect class="wrong" x="100" y="24" width="10" height="10" style="--was:var(--one);--at:1.54s"><title>Bit 21: written as 1, read back as 0</title></rect><rect class="wrong" x="100" y="36" width="10" height="10" style="--was:var(--zero);--at:1.61s"><title>Bit 21: written as 0, read back as 1</title></rect><rect class="wrong" x="100" y="48" width="10" height="10" style="--was:var(--zero);--at:1.68s"><title>Bit 21: written as 0, read back as 1</title></rect><rect class="wrong" x="100" y="60" width="10" height="10" style="--was:var(--zero);--at:1.75s"><title>Bit 21: written as 0, read back as 1</title></rect><rect class="wrong" x="100" y="72" width="10" height="10" style="--was:var(--one);--at:1.82s"><title>Bit 21: written as 1, read back as 0</title></rect></svg>
+<span>Run 8</span><svg viewBox="1 0 318 10"><path class="one" d="M31 1h8v8h-8zM51 1h8v8h-8zM101 1h8v8h-8zM121 1h8v8h-8zM181 1h8v8h-8zM201 1h8v8h-8zM221 1h8v8h-8zM251 1h8v8h-8zM261 1h8v8h-8zM271 1h8v8h-8zM301 1h8v8h-8zM311 1h8v8h-8z"/><path class="zero" d="M1 1h8v8h-8zM11 1h8v8h-8zM21 1h8v8h-8zM41 1h8v8h-8zM61 1h8v8h-8zM71 1h8v8h-8zM81 1h8v8h-8zM91 1h8v8h-8zM111 1h8v8h-8zM131 1h8v8h-8zM141 1h8v8h-8zM151 1h8v8h-8zM161 1h8v8h-8zM171 1h8v8h-8zM211 1h8v8h-8zM231 1h8v8h-8zM241 1h8v8h-8zM281 1h8v8h-8zM291 1h8v8h-8z"/><rect class="wrong" x="190" y="0" width="10" height="10" style="--was:var(--one);--at:2.30s"><title>Bit 12: written as 1, read back as 0</title></rect></svg>
+<div class="bits"><span style="left:32.7%">Bit 21</span><span style="left:61%">Bit 12</span></div>
+</div>
+<figcaption>Every word the card got wrong, across eight test runs. Each row is one 32-bit word: light squares are ones and dark squares are zeros. The pink squares changed between writing and reading back.</figcaption>
+</figure>
+</div>
+</header>
+
+<div class="col body">
+<p class="lede">This is a hardware fault. The laptop's RTX 4050 sometimes changes data held in its own video memory, and no driver can repair that.</p>
+<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. A different driver or a lower memory speed might hide the problem, and both are worth trying, but the lasting fix is a repair.</p>
+
+<h2>It failed in eight games and Blender</h2>
+<p>Between 6 September and 25 December 2026, Windows recorded 2,624 errors from the NVIDIA driver. The graphics card had to be fully reset 113 times. A bug in one game can't explain that, because these programs come from different studios and mostly run on different engines.</p>
+<table class="bars" style="--max:1155">
+<caption>NVIDIA driver errors, by the program running at the time</caption>
+<tbody>
+<tr style="--v:1155"><th scope="row">God of War</th><td>1,155</td></tr>
+<tr style="--v:494"><th scope="row">Ori and the Will of the Wisps</th><td>494</td></tr>
+<tr style="--v:227"><th scope="row">Dota 2</th><td>227</td></tr>
+<tr style="--v:203"><th scope="row">The Forest</th><td>203</td></tr>
+<tr style="--v:99"><th scope="row">dirttown</th><td>99</td></tr>
+<tr style="--v:95"><th scope="row">The Witcher 3</th><td>95</td></tr>
+<tr style="--v:16"><th scope="row">PUBG</th><td>16</td></tr>
+<tr style="--v:13"><th scope="row">Euro Truck Simulator 2</th><td>13</td></tr>
+<tr style="--v:9"><th scope="row">Blender</th><td>9</td></tr>
+<tr style="--v:10"><th scope="row">Other Steam programs</th><td>10</td></tr>
+<tr style="--v:303"><th scope="row">No Steam program running</th><td>303</td></tr>
+</tbody>
+</table>
+<p>God of War was hit hardest. It was started 63 times and ran for 5.7 hours in total, or about five minutes per start. The laptop also had 19 blue screens, with 10 different codes.</p>
+
+<h2>Three drivers, the same errors</h2>
+<p>The usual advice is to reinstall the driver. This laptop went through three versions released almost two years apart (566.14, 616.64 and 617.14), and all three logged the same kinds of errors.</p>
+<p>The most telling message was "Illegal Instruction Encoding", logged more than 400 times. It means the card was told to run an instruction that doesn't exist. These errors were spread evenly over all 10 of its core clusters. A broken core would show up in one place, so the even spread suggested that every core was being handed bad data. That made the memory the thing to test.</p>
+
+<h2>Testing the memory directly</h2>
+<p>A game crash is weak evidence, because it can start in the game, the driver, Windows or the hardware. So this test involves no game. The card fills 4 GB of its own memory with known data, reads it back and compares every word, which is 32 bits. Then it starts again with new data.</p>
+<p>It did that 3,264 times. Nine words came back wrong, in three separate events. Each had exactly one changed bit, and it was always bit 12 or bit 21.</p>
+<table class="words">
+<caption>The nine wrong words, in hexadecimal</caption>
+<thead><tr><th scope="col">Run</th><th scope="col">Written</th><th scope="col">Read back</th><th scope="col">Changed bit</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>6e92<mark>1</mark>bec</code></td><td><code>6e92<mark>0</mark>bec</code></td><td>12</td></tr>
+<tr><td>3</td><td><code>b7<mark>5</mark>f3f0c</code></td><td><code>b7<mark>7</mark>f3f0c</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>a8<mark>c</mark>9c7f8</code></td><td><code>a8<mark>e</mark>9c7f8</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>1e<mark>7</mark>0f4fa</code></td><td><code>1e<mark>5</mark>0f4fa</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>df<mark>0</mark>faa45</code></td><td><code>df<mark>2</mark>faa45</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>f4<mark>5</mark>9f8be</code></td><td><code>f4<mark>7</mark>9f8be</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>65<mark>5</mark>75372</code></td><td><code>65<mark>7</mark>75372</code></td><td>21</td></tr>
+<tr><td>3</td><td><code>56<mark>6</mark>0820b</code></td><td><code>56<mark>4</mark>0820b</code></td><td>21</td></tr>
+<tr><td>8</td><td><code>1428<mark>3</mark>a73</code></td><td><code>1428<mark>2</mark>a73</code></td><td>12</td></tr>
+</tbody>
+</table>
+<p>The driver logged no error during any of these runs. The card gets data wrong without noticing.</p>
+
+<h2>Was it really the graphics card?</h2>
+<p>There's a known trap here. In <a href="https://www.xda-developers.com/claude-blamed-my-rtx-5080s-vram-for-crashes-but-the-real-culprit-was-far-more-surprising/">a published RTX 5080 case</a>, Claude, the AI that also ran these tests, blamed the video memory after a single flipped bit. The real cause was the PC's ordinary RAM, where Windows had probably moved part of the test data.</p>
+<p>So the last run, nine minutes long, timed every read. It also tested two blocks that were placed in system RAM on purpose.</p>
+<table class="bars" style="--max:118">
+<caption>How fast each block was read, in GB per second</caption>
+<tbody>
+<tr style="--v:118"><th scope="row">Block with the wrong word</th><td>118</td></tr>
+<tr style="--v:11"><th scope="row">First block in system RAM</th><td>11</td></tr>
+<tr style="--v:9"><th scope="row">Second block in system RAM</th><td>9</td></tr>
+</tbody>
+</table>
+<p>The link between the card and system RAM can't go faster than about 16 GB per second. The wrong word was read at 118, so it was in the card's own memory. The two blocks in system RAM had no errors.</p>
+
+<h2>What to do about it</h2>
+<p>None of these steps has been tried on this laptop yet. They run from free to expensive. Back up important files first, because crashes can damage them. Windows already had to repair drive C: twice in November.</p>
+<ol>
+<li>
+<h3>Slow the video memory down</h3>
+<p>This is free, and a restart undoes it. Open PowerShell as administrator and run:</p>
+<pre><code>nvidia-smi -lmc 6001</code></pre>
+<p>Then play something that used to crash quickly. If the crashes stop, this works as a stopgap, at the cost of about a quarter of the memory's bandwidth. Of six owners with similar memory errors found while researching this, it helped two.</p>
+</li>
+<li>
+<h3>Install Acer's own NVIDIA driver</h3>
+<p>Every driver used on this Windows install was newer than the one Acer supplies, version 551.76. It's on <a href="https://www.acer.com/us-en/support/product-support/PHN16-71/downloads">Acer's download page</a> as "VGA Driver (RTX 4050)", after pressing Load More. <a href="https://www.nvidia.com/en-us/geforce/forums/game-ready-drivers/13/584881/phn16-71-nvlddmkm-1531314-potential-fix/">One owner of the same model</a> says Acer's drivers and a CPU microcode update stopped the crashes.</p>
+</li>
+<li>
+<h3>Test the system RAM overnight</h3>
+<p>Run <a href="https://www.memtest86.com/">MemTest86</a> from a USB stick for at least four passes, before paying for any repair. A mix of blue screen codes often means bad RAM, and this laptop has two sticks of different makes. It could have both faults. A short test isn't enough: in the RTX 5080 case, the RAM only failed after five hours.</p>
+</li>
+<li>
+<h3>Get it repaired</h3>
+<p>The graphics chip, its memory and the CPU are soldered to one main board, so the lasting fix is a warranty repair or a new board. <a href="https://service.acer.com/warranty/en/US">Acer's lookup page</a> shows the warranty for a serial number. Without warranty, one US seller lists <a href="https://www.compupartsolutions.com/product/nb-qlt11-001-acer-intel-core-i5-13500hx-nvidia-geforce-rtx4050-motherboard-phn16-71-50jg/">the matching board</a> at $449.99 before labour.</p>
+</li>
+</ol>
+
+<h2>What isn't settled yet</h2>
+<ul>
+<li>The system RAM may be faulty too. It passed two short tests, but they covered at most 6 of its 16 GB.</li>
+<li>The graphics card may not explain every blue screen. Eight of the 19 came on days without a single NVIDIA error, and the first came 14 hours before the first NVIDIA error in the log.</li>
+<li>Only 4 of the card's 6 GB were tested.</li>
+</ul>
+
+<h2>Check your own card</h2>
+<p>The test runs on Windows with a GTX 16 or RTX 20 series card, or anything newer. It needs Python. Get <a href="https://github.com/Khryz-Navarro/gpu-crash-report">the scripts from GitHub</a>, close your games, and run these two commands in that folder:</p>
+<pre><code>pip install numpy</code></pre>
+<pre><code>python tests\gpu_check.py 900 0.1 0.15</code></pre>
+<p>It takes 15 minutes, because this card failed only about once every five minutes. An error in a block marked VRAM points to the graphics card. An error in a block marked SYSTEM RAM points to the PC's memory. The test stops by itself if the card reaches 86 °C.</p>
+</div>
+</article>
+
+<footer class="col">
+<p>The <a href="https://github.com/Khryz-Navarro/gpu-crash-report#readme">full report</a> has every table, test run and source. Tests and research were done with Claude Code.</p>
+</footer>
+</body>
+</html>

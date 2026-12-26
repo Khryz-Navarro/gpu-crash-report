@@ -8,7 +8,7 @@ For the short version, read the [blog post](https://khryz-navarro.github.io/gpu-
 
 **This is a hardware fault.** The RTX 4050 corrupts data in its own video memory (VRAM). A direct test caught it three times in 14 minutes, at normal temperatures and light load. Healthy video memory should give no errors.
 
-Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so far: at 6001 MHz there were no errors in the same memory test, in 4.5 hours of God of War over two days or in 15 minutes of heavy Blender work.
+Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so far: at 6001 MHz there were no errors in the same memory test, in 5.6 hours of God of War and No Man's Sky over two days or in 15 minutes of heavy Blender work.
 
 | Question | Answer | How sure |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so
 | Is the system RAM faulty too? | Possibly | Not proven, only partly tested |
 | Could software alone explain the crashes? | Very unlikely | Same errors under three drivers, in eight games and Blender |
 | Was it overclocking? | No | The memory failed at its factory speed, and the errors began before Turbo mode was first used |
-| Does slower video memory stop the crashes? | So far, yes | 4.5 hours of God of War over two days, and Blender |
+| Does slower video memory stop the crashes? | So far, yes | 5.6 hours of God of War and No Man's Sky over two days, and Blender |
 
 ## How to fix it
 
@@ -39,7 +39,7 @@ Then play something that used to crash quickly, such as God of War.
 
 A lower memory speed helped two of the six owners with video memory errors found in the research, so this is worth testing but not certain.
 
-**Results so far, 26 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), in [God of War and Blender](#god-of-war-and-blender-with-slower-memory), or in [another 3.6 hours of God of War](#36-hours-of-god-of-war-without-an-error).
+**Results so far, 26 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), in [God of War and Blender](#god-of-war-and-blender-with-slower-memory), in [another 3.6 hours of God of War](#36-hours-of-god-of-war-without-an-error) or in [an hour of No Man's Sky](#an-hour-of-no-mans-sky-without-an-error).
 
 **Keeping it after a restart:** on this laptop, a scheduled task now runs the command at startup, at sign-in and after waking. After a full restart, and again after hibernation, the memory was at 6001 MHz without any manual step, and it stayed there at 98% GPU load. The first seconds after waking were not recorded, and ordinary sleep has not been checked separately.
 
@@ -91,7 +91,7 @@ The GPU, its video memory and the CPU are soldered to one board, so the lasting 
 
 ### NVIDIA errors
 
-Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**. Five more errors followed at 14:26, before the video memory was slowed down. None have been logged since, as of 16:20 on 26 December.
+Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**. Five more errors followed at 14:26, before the video memory was slowed down. None have been logged since, as of 18:16 on 26 December.
 
 | Event | Count | Meaning |
 | --- | --- | --- |
@@ -256,6 +256,22 @@ The 6001 MHz column includes the 54-minute session from 25 December.
 
 All of these sessions used NVIDIA driver 617.14, but the ones at 8001 MHz date from October and November. Windows was upgraded to 26H2 on 20 December, between the two. The upgrade did not stop the errors: 69 more were logged on 25 December, before the memory was slowed down.
 
+### An hour of No Man's Sky without an error
+
+No Man's Sky ran from 16:56 to 18:00 at 6001 MHz and was closed normally. Windows logged no NVIDIA error, crash or blue screen. With God of War, that makes 5.6 hours of play at 6001 MHz without an error.
+
+The game was set to use the RTX 4050, at 1080p with DLSS on Balanced and a limit of 60 frames per second. The load on the GPU was not recorded.
+
+Steam's log has no earlier session of No Man's Sky, so there is no direct comparison. For scale, the eight games [listed above](#nvidia-errors) were started 226 times at 8001 MHz between 29 August and 25 December:
+
+| Sessions at 8001 MHz | Count |
+| --- | --- |
+| GPU error or blue screen within 64 minutes | **141** |
+| Closed sooner without a problem | 71 |
+| Ran past 64 minutes without a problem | 14, nine of them dirttown |
+
+This does not show that No Man's Sky would have failed at 8001 MHz.
+
 ### Was it overclocking?
 
 No. Slower memory helps, so it is natural to think the memory had been running too fast. It had not:
@@ -292,7 +308,7 @@ This check has two limits. PredatorSense's log cannot show an overclock set with
 
 ## Still open
 
-- **Will the slower memory keep the crashes away?** There have been none in two days, but only God of War has had long sessions. A few weeks of normal use with other games would settle it.
+- **Will the slower memory keep the crashes away?** There have been none in two days, but only God of War and No Man's Sky have had long sessions. A few weeks of normal use with more games would settle it.
 - **System RAM.** Many different blue screen codes usually point to bad RAM, and Microsoft links 0x12B to corrupted memory. In the 12 solved 0x12B cases found, RAM was the cause in seven, software in five and the GPU in none. The RAM here is a mismatched pair, but it has not failed a test.
 - **Can the GPU explain every blue screen?** The first one, at 00:27 on 6 September, came 14 hours before the first NVIDIA error in the log. A faulty GPU can in principle overwrite system memory. The NVIDIA driver supports a Windows protection against that, but whether it is active was not confirmed.
 - **The five Intel graphics blue screens.** They began about nine hours after an Autodesk service was installed. The link is only a guess.

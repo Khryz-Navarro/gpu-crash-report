@@ -95,7 +95,7 @@ footer p { margin: 0; }
 <div class="col">
 <h1>This RTX 4050 corrupts its own memory</h1>
 <p class="dek">An Acer gaming laptop kept crashing in 3D games, and reinstalling drivers never helped. Testing the graphics memory directly showed why.</p>
-<p class="date">Published <time datetime="2026-12-25">25 December 2026</time></p>
+<p class="date">Published <time datetime="2026-12-25">25 December 2026</time>, updated <time datetime="2026-12-26">26 December</time></p>
 <figure>
 <div class="matrix" role="img" aria-label="Nine 32-bit words drawn as rows of squares. In each row one square is marked as changed: bit 12 in run 1, bit 21 in all seven words of run 3, and bit 12 in run 8. A table further down lists the values.">
 <span>Run 1</span><svg viewBox="1 0 318 10"><path class="one" d="M11 1h8v8h-8zM21 1h8v8h-8zM41 1h8v8h-8zM51 1h8v8h-8zM61 1h8v8h-8zM81 1h8v8h-8zM111 1h8v8h-8zM141 1h8v8h-8zM201 1h8v8h-8zM221 1h8v8h-8zM231 1h8v8h-8zM241 1h8v8h-8zM251 1h8v8h-8zM261 1h8v8h-8zM281 1h8v8h-8zM291 1h8v8h-8z"/><path class="zero" d="M1 1h8v8h-8zM31 1h8v8h-8zM71 1h8v8h-8zM91 1h8v8h-8zM101 1h8v8h-8zM121 1h8v8h-8zM131 1h8v8h-8zM151 1h8v8h-8zM161 1h8v8h-8zM171 1h8v8h-8zM181 1h8v8h-8zM211 1h8v8h-8zM271 1h8v8h-8zM301 1h8v8h-8zM311 1h8v8h-8z"/><rect class="wrong" x="190" y="0" width="10" height="10" style="--was:var(--one);--at:0.80s"><title>Bit 12: written as 1, read back as 0</title></rect></svg>
@@ -110,7 +110,7 @@ footer p { margin: 0; }
 
 <div class="col body">
 <p class="lede">This is a hardware fault. The laptop's RTX 4050 sometimes changes data held in its own video memory, and no driver can repair that.</p>
-<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. With the memory slowed down by a quarter, an evening of testing brought no errors at all, even in the game that used to fail most. That makes a good stopgap, but the lasting fix is a repair.</p>
+<p>A test that writes known data and reads it back caught this three times in 14 minutes, at 67 to 70 °C and under light load. Healthy video memory should give no errors at all. With the memory slowed down by a quarter, two days of play and testing have brought no errors at all, even in the game that used to fail most. That makes a good stopgap, but the lasting fix is a repair.</p>
 
 <h2>It failed in eight games and Blender</h2>
 <p>Between 6 September and 25 December 2026, Windows recorded 2,624 errors from the NVIDIA driver. The graphics card had to be fully reset 113 times. A bug in one game can't explain that, because these programs come from different studios and mostly run on different engines.</p>
@@ -130,7 +130,7 @@ footer p { margin: 0; }
 <tr style="--v:303"><th scope="row">No Steam program running</th><td>303</td></tr>
 </tbody>
 </table>
-<p>God of War was hit hardest. It was started 68 times and ran for 5.7 hours in total, or about five minutes per start. Five of those sessions took the whole laptop down. In all, the laptop had 19 blue screens, with 10 different codes.</p>
+<p>God of War was hit hardest. Before the memory was slowed down, it was started 68 times and ran for 5.7 hours in total, or about five minutes per start. Five of those sessions took the whole laptop down. In all, the laptop had 19 blue screens, with 10 different codes.</p>
 
 <h2>Three drivers, the same errors</h2>
 <p>The usual advice is to reinstall the driver. This laptop went through three versions released almost two years apart (566.14, 616.64 and 617.14), and all three logged the same kinds of errors.</p>
@@ -181,7 +181,23 @@ footer p { margin: 0; }
 </tbody>
 </table>
 <p>The Blender test was built to push the card. A crowd of ten detailed characters filled 5.8 of its 6 GB, and the same pictures were rendered over and over to see whether they ever changed. They didn't, apart from rounding differences too small to see.</p>
-<p>Each result could be luck on its own. If the slower speed made no difference, a clean memory test this long would still happen roughly 1 time in 10. One God of War session at normal speed also ran for an hour without an error. Together they make a strong case, but it was one evening and one game.</p>
+<p>Each result could be luck on its own. If the slower speed made no difference, a clean memory test this long would still happen roughly 1 time in 10. One God of War session at normal speed also ran for an hour without an error. Together they made a strong case, but it was only one evening. So the game got a longer run the next day.</p>
+
+<h2>The next day: 3.6&nbsp;hours without an error</h2>
+<p>On 26 December, God of War ran from 11:09 to 14:45 at the slower speed and was closed normally. Windows logged no graphics errors, crashes or blue screens.</p>
+<table class="bars" style="--max:216">
+<caption>Longest God of War session without an error, in minutes</caption>
+<tbody>
+<tr style="--v:61"><th scope="row">Normal speed, best&nbsp;of&nbsp;68</th><td>61</td></tr>
+<tr style="--v:216"><th scope="row">Slower speed, best&nbsp;of&nbsp;2</th><td>216</td></tr>
+</tbody>
+</table>
+<p>The game has now run for 4.5 hours at the slower speed without a single error. At the normal speed, 5.7 hours of play brought errors or a restart in 49 of 68 sessions. Luck alone can't easily explain that.</p>
+
+<h2>It wasn't overclocked</h2>
+<p>If slowing the memory down helps, it's natural to think it had been running too fast. It hadn't. 8001 MHz is the standard speed for this card. <a href="https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4050-Laptop-GPU-Benchmarks-and-Specs.675695.0.html">Notebookcheck</a> lists it as "16000 effective", which is the same speed counted differently. The memory test failed at exactly that speed.</p>
+<p>The laptop does have a Turbo mode, in Acer's PredatorSense app, so the app's log was compared with the errors. Turbo was first switched on at 16:19 on 6 September, but the errors had started at 14:35 that day. In all, 86% of them came in the Default mode, and so did all 68 God of War sessions at normal speed.</p>
+<p>So the slower speed doesn't undo an overclock. It runs the memory below its rated speed, which hides a fault.</p>
 
 <h2>What to do about it</h2>
 <p>Only the first step has been tried on this laptop so far. The steps run from free to expensive. Back up important files first, because crashes can damage them. Windows already had to repair drive C: twice in November.</p>
@@ -209,7 +225,7 @@ footer p { margin: 0; }
 
 <h2>What isn't settled yet</h2>
 <ul>
-<li>Nobody knows yet whether the slower speed holds up for weeks. So far it has had one evening.</li>
+<li>Nobody knows yet whether the slower speed holds up for weeks. So far it has had two days, with long sessions in only one game.</li>
 <li>The system RAM may be faulty too. It passed two short tests, but they covered at most 6 of its 16 GB.</li>
 <li>The graphics card may not explain every blue screen. Eight of the 19 came on days without a single NVIDIA error, and the first came 14 hours before the first NVIDIA error in the log.</li>
 <li>The memory test covered only 4 of the card's 6 GB. The Blender test used 5.8 GB, but only at the slower speed.</li>

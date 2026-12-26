@@ -1,6 +1,6 @@
 # GPU crash report: Acer Predator PHN16-71 with RTX 4050
 
-25 December 2026
+25 December 2026, updated 26 December 2026
 
 For the short version, read the [blog post](https://khryz-navarro.github.io/gpu-crash-report/).
 
@@ -8,14 +8,15 @@ For the short version, read the [blog post](https://khryz-navarro.github.io/gpu-
 
 **This is a hardware fault.** The RTX 4050 corrupts data in its own video memory (VRAM). A direct test caught it three times in 14 minutes, at normal temperatures and light load. Healthy video memory should give no errors.
 
-Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so far: at 6001 MHz there were no errors in the same memory test, in 54 minutes of God of War or in 15 minutes of heavy Blender work.
+Reinstalling drivers cannot repair it. Slowing the video memory has hidden it so far: at 6001 MHz there were no errors in the same memory test, in 4.5 hours of God of War over two days or in 15 minutes of heavy Blender work.
 
 | Question | Answer | How sure |
 | --- | --- | --- |
 | Is the GPU's video memory faulty? | Yes | Caught by a direct test, three times |
 | Is the system RAM faulty too? | Possibly | Not proven, only partly tested |
 | Could software alone explain the crashes? | Very unlikely | Same errors under three drivers, in eight games and Blender |
-| Does slower video memory stop the crashes? | So far, yes | One evening of testing, with one game and Blender |
+| Was it overclocking? | No | The memory failed at its factory speed, and the errors began before Turbo mode was first used |
+| Does slower video memory stop the crashes? | So far, yes | 4.5 hours of God of War over two days, and Blender |
 
 ## How to fix it
 
@@ -38,7 +39,7 @@ Then play something that used to crash quickly, such as God of War.
 
 A lower memory speed helped two of the six owners with video memory errors found in the research, so this is worth testing but not certain.
 
-**Results so far, 25 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), or in [God of War and Blender](#god-of-war-and-blender-with-slower-memory).
+**Results so far, 26 December:** no errors at 6001 MHz in [the memory test](#the-same-test-with-slower-memory), in [God of War and Blender](#god-of-war-and-blender-with-slower-memory), or in [another 3.6 hours of God of War](#36-hours-of-god-of-war-without-an-error).
 
 **Keeping it after a restart:** on this laptop, a scheduled task now runs the command at startup, at sign-in and after waking. After a full restart, and again after hibernation, the memory was at 6001 MHz without any manual step, and it stayed there at 98% GPU load. The first seconds after waking were not recorded, and ordinary sleep has not been checked separately.
 
@@ -90,7 +91,7 @@ The GPU, its video memory and the CPU are soldered to one board, so the lasting 
 
 ### NVIDIA errors
 
-Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**. Five more errors followed at 14:26, before the video memory was slowed down. None were logged in the rest of the day.
+Windows logged **2,624 NVIDIA driver errors** on 19 days between 6 September and 14:19 on 25 December 2026, including **113 full driver resets**. Five more errors followed at 14:26, before the video memory was slowed down. None have been logged since, as of 16:20 on 26 December.
 
 | Event | Count | Meaning |
 | --- | --- | --- |
@@ -124,7 +125,7 @@ The shader errors were spread evenly over all 10 of the GPU's core clusters, at 
 | Other Steam programs | 10 |
 | No Steam program running | 303 |
 
-God of War was started 68 times for 5.7 hours in total, or about 5 minutes per start. Of those sessions, 44 logged GPU errors, and another five ended with the whole PC restarting, three of them with a blue screen.
+At the normal memory speed, God of War was started 68 times for 5.7 hours in total, or about 5 minutes per start. Of those sessions, 44 logged GPU errors, and another five ended with the whole PC restarting, three of them with a blue screen.
 
 ### Blue screens
 
@@ -223,7 +224,7 @@ These ran at 6001 MHz on the evening of 25 December. The logs show no NVIDIA err
 | Sessions with GPU errors or a PC restart | **49** | 0 |
 | Blender | 9 errors in normal use | 0 errors in 15 minutes of heavy rendering |
 
-- **God of War:** the game was closed normally. One session is not proof: at normal speed, one of the 68 also ran for an hour without an error. The load on the GPU during play was not recorded.
+- **God of War:** the game was closed normally. One session is not proof: at normal speed, one of the 68 also ran for an hour without an error. [A longer session](#36-hours-of-god-of-war-without-an-error) followed the next day. The load on the GPU during play was not recorded.
 - **Blender, 12 minutes:** ten separate copies of a character with 870,000 points each used up to 5.8 of the GPU's 6 GB, at 95% average load and up to 76 °C. Six pictures were rendered 17 times in all, with Cycles and EEVEE. Every repeat matched the first version, apart from rounding differences too small to see.
 - **Blender, 3 minutes:** the character's animation played in a normal Blender window while a second Blender rendered in the background. The GPU averaged 61 W and reached 85 °C.
 
@@ -238,6 +239,42 @@ The Blender tests were not repeated at 8001 MHz, because that could crash the PC
 | System RAM, 4 GB for 50 seconds | No errors |
 | System RAM, 6 GB for 45 seconds | No errors |
 
+## New results, 26 December
+
+### 3.6 hours of God of War without an error
+
+God of War ran from 11:09 to 14:45 with the video memory at 6001 MHz, and was closed normally. Windows logged no NVIDIA error, crash or blue screen.
+
+| God of War | 8001 MHz | 6001 MHz |
+| --- | --- | --- |
+| Sessions | 68 | 2 |
+| Time played | 5.7 hours | 4.5 hours |
+| Sessions with GPU errors or a PC restart | **49** | 0 |
+| Longest session without an error | 61 minutes | 216 minutes |
+
+The 6001 MHz column includes the 54-minute session from 25 December.
+
+All of these sessions used NVIDIA driver 617.14, but the ones at 8001 MHz date from October and November. Windows was upgraded to 26H2 on 20 December, between the two. The upgrade did not stop the errors: 69 more were logged on 25 December, before the memory was slowed down.
+
+### Was it overclocking?
+
+No. Slower memory helps, so it is natural to think the memory had been running too fast. It had not:
+
+- **The speed was normal.** 8001 MHz is the highest memory speed the driver lists for this GPU. It is the standard speed, which [Notebookcheck](https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4050-Laptop-GPU-Benchmarks-and-Specs.675695.0.html) gives as "16000 effective". The memory never went above it in the runs that found wrong data.
+- **The errors came before Turbo mode.** Acer's PredatorSense app supports overclocking this GPU. Its log shows Turbo first switched on at 16:19 on 6 September. The first NVIDIA error came at 14:35 that day, and 108 had been logged by the time Turbo was used.
+- **Most errors came without Turbo.** The table below counts all 2,629, including the five at 14:26 on 25 December.
+- **Nothing is overclocked now.** On 26 December, the driver's clock offsets read 0 for both the cores and the memory.
+
+| PredatorSense mode | NVIDIA errors | God of War sessions at 8001 MHz |
+| --- | --- | --- |
+| Default | 2,254 | 68 |
+| Turbo | 332 | 0 |
+| Another mode | 43 | 0 |
+
+So the slower speed does not undo an overclock. It runs the memory below its rated speed, which hides a fault.
+
+This check has two limits. PredatorSense's log cannot show an overclock set with another tool, and Turbo has not been tested with the slower memory.
+
 ## Other suspects
 
 | Suspect | Finding | Status |
@@ -248,13 +285,14 @@ The Blender tests were not repeated at 8001 MHz, because that could crash the PC
 | CPU instability known from 13th-gen Intel chips | This CPU uses a different chip design and is not on Intel's affected list | Very unlikely |
 | Internal drives | Both healthy. Apart from three retry warnings, the disk errors belong to removable drives | Very unlikely |
 | Overheating | Errors appeared at 67 to 70 °C, and none at up to 85 °C with slower memory | Ruled out as the trigger |
+| Overclocking | The memory failed at its factory speed, and the errors began before Turbo mode was first used ([details](#was-it-overclocking)) | Ruled out as the trigger |
 | Windows 26H2 | Installed in December, after the errors began | Ruled out |
 | Acer's RGB program (OpenRGB) | Crashes at most startups, not under 3D load | Very unlikely |
 | BIOS 1.20 | Another owner blames it. Acer lists only a security certificate change | Weak suspect |
 
 ## Still open
 
-- **Will the slower memory keep the crashes away?** There have been none so far, but that is one evening with one game. A few more long sessions on different days would settle it.
+- **Will the slower memory keep the crashes away?** There have been none in two days, but only God of War has had long sessions. A few weeks of normal use with other games would settle it.
 - **System RAM.** Many different blue screen codes usually point to bad RAM, and Microsoft links 0x12B to corrupted memory. In the 12 solved 0x12B cases found, RAM was the cause in seven, software in five and the GPU in none. The RAM here is a mismatched pair, but it has not failed a test.
 - **Can the GPU explain every blue screen?** The first one, at 00:27 on 6 September, came 14 hours before the first NVIDIA error in the log. A faulty GPU can in principle overwrite system memory. The NVIDIA driver supports a Windows protection against that, but whether it is active was not confirmed.
 - **The five Intel graphics blue screens.** They began about nine hours after an Autodesk service was installed. The link is only a guess.
@@ -294,6 +332,7 @@ For `ram_check.py`, the numbers are gigabytes and seconds. It covers only free m
 - [Acer's PHN16-71 downloads](https://www.acer.com/us-en/support/product-support/PHN16-71/downloads): driver and BIOS versions
 - [NVIDIA forum: same laptop, same errors, possible fix](https://www.nvidia.com/en-us/geforce/forums/game-ready-drivers/13/584881/phn16-71-nvlddmkm-1531314-potential-fix/)
 - [Main board price: $449.99, new, in stock](https://www.compupartsolutions.com/product/nb-qlt11-001-acer-intel-core-i5-13500hx-nvidia-geforce-rtx4050-motherboard-phn16-71-50jg/)
+- [Notebookcheck: RTX 4050 Laptop specifications](https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4050-Laptop-GPU-Benchmarks-and-Specs.675695.0.html): standard memory speed
 - [XDA: an RTX 5080 blamed by mistake, where the cause was system RAM](https://www.xda-developers.com/claude-blamed-my-rtx-5080s-vram-for-crashes-but-the-real-culprit-was-far-more-surprising/)
 
 **Read by research agents, not checked again**
